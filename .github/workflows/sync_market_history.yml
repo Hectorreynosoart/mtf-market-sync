@@ -27,7 +27,7 @@ jobs:
       - name: Instalar dependencias
         run: |
           python -m pip install --upgrade pip
-          pip install requests yfinance pandas kaggle
+          pip install requests yfinance pandas six kaggle
 
       - name: Ejecutar sincronización hacia Supabase, Upstash Redis y dataset Kaggle
         env:
