@@ -194,6 +194,58 @@ def compute_features(df: pd.DataFrame):
     return X_clean, y_clean
 
 
+def append_closed_trades_feedback(
+    raw_data: dict, sym: str, X_tr: np.ndarray, y_tr: np.ndarray
+):
+    sample_weights = np.ones(len(y_tr), dtype=float)
+    trades = raw_data.get("closedTrades") if isinstance(raw_data, dict) else None
+    if not isinstance(trades, list) or not trades:
+        return X_tr, y_tr, sample_weights
+
+    sym_trades = [
+        t
+        for t in trades
+        if isinstance(t, dict)
+        and SYMBOL_ALIASES.get(str(t.get("symbol", "")).upper().strip()) == sym
+    ]
+    if len(sym_trades) < 5:
+        return X_tr, y_tr, sample_weights
+
+    fb_rows = []
+    fb_labels = []
+    for t in sym_trades:
+        try:
+            slip = float(t.get("slippage_pips", 0.0) or 0.0)
+            raw_outcome = int(t.get("outcome", 0))
+            outcome = 0 if slip > 5.0 else (1 if raw_outcome == 1 else 0)
+            feat = [
+                float(np.clip(float(t.get("ret_1", 0.0) or 0.0), -0.25, 0.25)),
+                float(np.clip(float(t.get("ret_5", 0.0) or 0.0), -0.50, 0.50)),
+                float(np.clip(float(t.get("ema_spread", 0.0) or 0.0), -0.25, 0.25)),
+                float(np.clip(float(t.get("close_pos", 0.5) or 0.5), 0.0, 1.0)),
+                float(np.clip(float(t.get("vol_z", 0.0) or 0.0), -5.0, 5.0)),
+                float(np.clip(float(t.get("spacing_ratio", 1.0) or 1.0), 0.0, 5.0)),
+            ]
+            if np.isfinite(feat).all():
+                fb_rows.append(feat)
+                fb_labels.append(outcome)
+        except (TypeError, ValueError):
+            continue
+
+    if not fb_rows:
+        return X_tr, y_tr, sample_weights
+
+    X_fb = np.asarray(fb_rows, dtype=float)
+    y_fb = np.asarray(fb_labels, dtype=int)
+    w_fb = np.full(len(y_fb), 3.0, dtype=float)
+
+    return (
+        np.vstack([X_tr, X_fb]),
+        np.concatenate([y_tr, y_fb]),
+        np.concatenate([sample_weights, w_fb]),
+    )
+
+
 def main():
     raw_data = load_market_dataset()
     asset_frames = extract_candles_by_asset(raw_data)
@@ -214,13 +266,17 @@ def main():
         X_va, y_va = X[split:], y[split:]
         n_samples = max(50, int(len(y_va)))
 
+        X_tr, y_tr, sample_weights = append_closed_trades_feedback(
+            raw_data, sym, X_tr, y_tr
+        )
+
         if len(np.unique(y_tr)) < 2:
             y_tr[-1] = 1 - y_tr[0]
 
         clf = GradientBoostingClassifier(
             n_estimators=80, max_depth=3, learning_rate=0.05, random_state=42
         )
-        clf.fit(X_tr, y_tr)
+        clf.fit(X_tr, y_tr, sample_weight=sample_weights)
         probs = clf.predict_proba(X_va)[:, 1]
         preds = (probs >= 0.5).astype(int)
 
