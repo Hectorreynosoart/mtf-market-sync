@@ -1,0 +1,10 @@
+{
+  "id": "hectorbrr/mtf-riemann-all9-lgbm",
+  "title": "mtf-riemann-all9-lgbm",
+  "code_file": "train.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_internet": "true"
+}
