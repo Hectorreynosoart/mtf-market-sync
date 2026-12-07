@@ -8,6 +8,12 @@ from datetime import datetime, timezone
 
 SUPABASE_URL = os.environ.get("VITE_SUPABASE_URL", "").strip().rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+SUPABASE_FEEDBACK_URL = (
+    os.environ.get("SUPABASE_FEEDBACK_URL")
+    or os.environ.get("SUPABASE_URL")
+    or ""
+).strip().rstrip("/")
+SUPABASE_ANON_KEY = os.environ.get("SUPABASE_ANON_KEY", "").strip()
 UPSTASH_URL = os.environ.get("VITE_UPSTASH_REDIS_REST_URL", "").strip().rstrip("/")
 UPSTASH_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN", "").strip()
 
@@ -73,6 +79,32 @@ def fetch_closed_candles(yf_symbol: str, interval: str, period: str) -> list[dic
             "volume": round(float(row.get("Volume", 0) or 0), 2),
         })
     return candles
+
+
+def fetch_closed_trades_from_supabase() -> list[dict]:
+    if not SUPABASE_FEEDBACK_URL or not SUPABASE_ANON_KEY:
+        print("Supabase feedback: omitido (faltan SUPABASE_FEEDBACK_URL o SUPABASE_ANON_KEY).")
+        return []
+
+    endpoint = f"{SUPABASE_FEEDBACK_URL}/rest/v1/trade_feedback?select=*&order=closed_at.desc&limit=500"
+    headers = {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": f"Bearer {SUPABASE_ANON_KEY}",
+        "Accept": "application/json",
+    }
+    try:
+        resp = requests.get(endpoint, headers=headers, timeout=15)
+        if resp.status_code not in (200, 206):
+            print(f"[Supabase feedback] Aviso ({resp.status_code}): {resp.text[:250]}")
+            return []
+        data = resp.json()
+        if isinstance(data, list):
+            print(f"Supabase feedback: {len(data)} operaciones cerradas cargadas.")
+            return data
+        return []
+    except Exception as exc:
+        print(f"[Supabase feedback] Aviso al leer trade_feedback: {exc}")
+        return []
 
 
 def push_to_upstash(pipeline_commands: list[list]):
@@ -156,6 +188,8 @@ def main():
             except Exception as exc:
                 print(f"  ✗ Error en {asset_name} [{tf_label}]: {exc}")
 
+    closed_trades = fetch_closed_trades_from_supabase()
+
     # Exportar archivo JSON fijo en el repositorio para Kaggle
     os.makedirs("data", exist_ok=True)
     kaggle_payload = {
@@ -163,6 +197,7 @@ def main():
         "datasetTag": "all-9-assets-gue-spectral-walkforward",
         "generatedAtIso": datetime.now(timezone.utc).isoformat(),
         "assets": kaggle_assets,
+        "closedTrades": closed_trades,
     }
     with open("data/kaggle_input.json", "w", encoding="utf-8") as f:
         json.dump(kaggle_payload, f)
