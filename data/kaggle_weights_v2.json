@@ -2,7 +2,7 @@
   "schemaVersion": "2.0",
   "modelVersion": "kaggle-riemann-all9-lgbm-v2.2",
   "datasetTag": "all-9-assets-gue-spectral-walkforward",
-  "trainedAtIso": "2026-12-07T21:14:30.735545+00:00",
+  "trainedAtIso": "2026-12-07T22:49:10.068944+00:00",
   "targetAsset": "ALL",
   "supportedAssets": [
     "XAUUSD",
