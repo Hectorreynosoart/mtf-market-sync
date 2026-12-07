@@ -14,7 +14,7 @@ permissions:
 jobs:
   sync-candles:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
@@ -51,8 +51,27 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
           kaggle kernels push -p ./kaggle_job
-          sleep 75
+          for i in $(seq 1 30); do
+            STATUS=$(kaggle kernels status hectorbrr/mtf-riemann-all9-lgbm)
+            echo "Intento $i: $STATUS"
+            if echo "$STATUS" | grep -qi "complete"; then
+              break
+            fi
+            if echo "$STATUS" | grep -qi "error"; then
+              echo "El kernel falló en Kaggle."
+              kaggle kernels output hectorbrr/mtf-riemann-all9-lgbm -p ./data || true
+              cat ./data/*.log || true
+              exit 1
+            fi
+            sleep 15
+          done
           kaggle kernels output hectorbrr/mtf-riemann-all9-lgbm -p ./data
+          ls -la ./data
+          if [ ! -f "./data/kaggle_weights_v2.json" ]; then
+            echo "No se generó kaggle_weights_v2.json. Contenido del log:"
+            cat ./data/*.log || true
+            exit 1
+          fi
           git add data/kaggle_weights_v2.json
           git diff --staged --quiet || git commit -m "chore(ml): actualizar pesos validados Kaggle v2.0"
           git push
