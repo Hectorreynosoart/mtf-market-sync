@@ -1,12 +1,15 @@
-name: Sync Historical Market Data (Supabase + Upstash)
+name: Sync Historical Market Data (Supabase + Upstash + Kaggle)
 
 on:
   schedule:
-    # Se ejecuta automáticamente en el minuto 2 de cada hora (UTC)
-    # para asegurar que las velas horarias recién cerradas ya estén disponibles
-    - cron: '2 * * * *'
+    # Se ejecuta automáticamente en los minutos 2 y 32 de cada hora (UTC)
+    # para asegurar que las velas recién cerradas de 15m, 1h, 4h y 1D ya estén disponibles
+    - cron: '2,32 * * * *'
   workflow_dispatch:
     # Permite ejecutarlo manualmente con 1 clic desde la pestaña "Actions" de GitHub
+
+permissions:
+  contents: write
 
 jobs:
   sync-candles:
@@ -27,10 +30,18 @@ jobs:
           python -m pip install --upgrade pip
           pip install requests yfinance pandas
 
-      - name: Ejecutar sincronización hacia Supabase y Upstash Redis
+      - name: Ejecutar sincronización hacia Supabase, Upstash Redis y dataset Kaggle
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VITE_UPSTASH_REDIS_REST_URL: ${{ secrets.VITE_UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
         run: python sync_history.py
+
+      - name: Guardar kaggle_input.json en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/kaggle_input.json
+          git diff --staged --quiet || git commit -m "chore(data): actualizar kaggle_input.json"
+          git push
