@@ -121,6 +121,7 @@ def main():
     print(f"[{datetime.now(timezone.utc).isoformat()}] Iniciando sincronización histórica 9 activos x 5 TF...")
     upstash_pipeline = []
     supabase_rows = []
+    kaggle_assets = {}
 
     for asset_name, yf_symbol in ASSETS.items():
         for yf_interval, yf_period, tf_label in TIMEFRAMES:
@@ -129,6 +130,9 @@ def main():
                 if not candles:
                     print(f"  - {asset_name} [{tf_label}]: sin velas devueltas.")
                     continue
+
+                # Acumular dataset estructurado para Kaggle
+                kaggle_assets.setdefault(asset_name, {})[tf_label] = candles
 
                 # Hot Cache 0-Hop para Upstash Redis (últimas 500 velas cerradas)
                 redis_key = f"mtf:candles:{asset_name}:{tf_label}"
@@ -151,6 +155,18 @@ def main():
                 time.sleep(0.25)
             except Exception as exc:
                 print(f"  ✗ Error en {asset_name} [{tf_label}]: {exc}")
+
+    # Exportar archivo JSON fijo en el repositorio para Kaggle
+    os.makedirs("data", exist_ok=True)
+    kaggle_payload = {
+        "schemaVersion": "2.0",
+        "datasetTag": "all-9-assets-gue-spectral-walkforward",
+        "generatedAtIso": datetime.now(timezone.utc).isoformat(),
+        "assets": kaggle_assets,
+    }
+    with open("data/kaggle_input.json", "w", encoding="utf-8") as f:
+        json.dump(kaggle_payload, f)
+    print("Archivo data/kaggle_input.json generado para Kaggle.")
 
     push_to_upstash(upstash_pipeline)
     push_to_supabase(supabase_rows)
