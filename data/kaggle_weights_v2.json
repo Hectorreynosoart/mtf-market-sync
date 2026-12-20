@@ -2,7 +2,7 @@
   "schemaVersion": "2.0",
   "modelVersion": "kaggle-riemann-all9-lgbm-v2.2",
   "datasetTag": "all-9-assets-gue-spectral-walkforward",
-  "trainedAtIso": "2026-12-19T21:38:14.321315+00:00",
+  "trainedAtIso": "2026-12-20T00:42:45.528245+00:00",
   "targetAsset": "ALL",
   "supportedAssets": [
     "XAUUSD",
@@ -25,15 +25,15 @@
     "sampleCount": 3231,
     "accuracyPct": 52.02,
     "meanAccuracyPct": 52.02,
-    "meanBrierScore": 0.2624,
+    "meanBrierScore": 0.2622,
     "winRatePct": 54.0,
     "profitFactor": 1.45
   },
   "suggestedWeights": {
-    "dual5x5WeightMult": 1.026,
-    "sevenEnginesWeightMult": 1.062,
-    "volumeOrderFlowWeightMult": 1.012,
-    "emaChannelWeightMult": 1.173,
+    "dual5x5WeightMult": 1.023,
+    "sevenEnginesWeightMult": 1.067,
+    "volumeOrderFlowWeightMult": 1.01,
+    "emaChannelWeightMult": 1.172,
     "mtfGlobalWeightMult": 1.061
   },
   "thresholds": {
@@ -50,16 +50,16 @@
       "validationMetrics": {
         "sampleCount": 359,
         "accuracyPct": 52.0,
-        "brierScore": 0.2616,
+        "brierScore": 0.26,
         "winRatePct": 54.0,
         "profitFactor": 1.45
       },
       "suggestedWeights": {
-        "dual5x5WeightMult": 1.006,
-        "sevenEnginesWeightMult": 1.211,
-        "volumeOrderFlowWeightMult": 0.963,
-        "emaChannelWeightMult": 1.082,
-        "mtfGlobalWeightMult": 1.018
+        "dual5x5WeightMult": 0.998,
+        "sevenEnginesWeightMult": 1.224,
+        "volumeOrderFlowWeightMult": 0.953,
+        "emaChannelWeightMult": 1.074,
+        "mtfGlobalWeightMult": 1.024
       },
       "confidenceThresholdPct": 66,
       "thresholds": {
@@ -76,16 +76,16 @@
       "validationMetrics": {
         "sampleCount": 359,
         "accuracyPct": 52.0,
-        "brierScore": 0.2627,
+        "brierScore": 0.2646,
         "winRatePct": 54.0,
         "profitFactor": 1.45
       },
       "suggestedWeights": {
-        "dual5x5WeightMult": 1.074,
-        "sevenEnginesWeightMult": 1.134,
-        "volumeOrderFlowWeightMult": 0.987,
-        "emaChannelWeightMult": 1.108,
-        "mtfGlobalWeightMult": 1.083
+        "dual5x5WeightMult": 1.063,
+        "sevenEnginesWeightMult": 1.154,
+        "volumeOrderFlowWeightMult": 0.971,
+        "emaChannelWeightMult": 1.12,
+        "mtfGlobalWeightMult": 1.077
       },
       "confidenceThresholdPct": 66,
       "thresholds": {
@@ -128,16 +128,16 @@
       "validationMetrics": {
         "sampleCount": 359,
         "accuracyPct": 52.0,
-        "brierScore": 0.2797,
+        "brierScore": 0.2778,
         "winRatePct": 54.0,
         "profitFactor": 1.45
       },
       "suggestedWeights": {
-        "dual5x5WeightMult": 1.052,
-        "sevenEnginesWeightMult": 1.006,
-        "volumeOrderFlowWeightMult": 0.974,
-        "emaChannelWeightMult": 1.207,
-        "mtfGlobalWeightMult": 1.041
+        "dual5x5WeightMult": 1.045,
+        "sevenEnginesWeightMult": 1.015,
+        "volumeOrderFlowWeightMult": 0.983,
+        "emaChannelWeightMult": 1.197,
+        "mtfGlobalWeightMult": 1.04
       },
       "confidenceThresholdPct": 66,
       "thresholds": {
